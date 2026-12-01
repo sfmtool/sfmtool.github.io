@@ -16,10 +16,10 @@ Patches**. The row is named after its file:
 ![The Scene panel's context menu for the reconstruction's row, with Convert to Embedded Patches highlighted](images/point-tracks-convert-menu.jpg)
 
 The row's name gains a leading `*`, which marks an unsaved change. A **Style**
-line with **Dots** and **Patches** appears under the **Points** row. Click
-**Patches** to draw each point as its patch.
+line with **Dots**, **Squares** and **Patches** appears under the **Points**
+row. Click **Patches** to draw each point as its patch.
 
-![The Scene panel after the conversion: the row's name starts with an asterisk, and the Style line under Points has Patches selected](images/point-tracks-scene-style-line.jpg)
+![The Scene panel after the conversion: the row's name starts with an asterisk, and the Style line under Points shows Dots, Squares and Patches, with Patches selected](images/point-tracks-scene-style-line.jpg)
 
 The 3D view draws the points as small squares of photograph.
 
