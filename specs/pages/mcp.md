@@ -33,27 +33,30 @@ that the viewer serves as its tool list. The page holds:
   reason to start the viewer first; and call a tool without a client through
   `sfm explorer-call`, linking its options on the Command Reference page.
 - **Tools**: what each kind of tool (`read`, `write`, `input`, `save`,
-  `quit`) does, then one heading per category, as the Command Reference
-  groups commands. Under each category, one heading per tool in the
-  catalog's order, with its kind, its description, and its arguments as a
-  list: each argument's name, whether it is required, its type and bounds,
-  and its description, with an object's own arguments in a list under it.
+  `quit`) does, then one heading per category that has tools, as the
+  Command Reference groups commands. Under each category, one heading per
+  tool in the catalog's order, with its kind, its description, and its
+  arguments as a list: each argument's name, whether it is required, its
+  type and bounds, and its description, with an object's own arguments in
+  a list under it.
   A tool with arguments ends with its input schema as JSON, in a collapsed
   block titled **JSON schema**.
 - **Examples**, when the catalog gives a tool example calls: under its
   arguments, each example's caption and its `sfm explorer-call` command, in
-  a **bash** tab and a **PowerShell** tab. The PowerShell command pipes the
-  JSON to standard input from a here-string, because Windows PowerShell 5.1
-  strips the double quotes from an argument. One sentence above the tools
+  a **Linux and macOS** tab and a **Windows PowerShell** tab. The commands
+  have no prompts: in a `console` block, the copy button would drop the
+  JSON's lines after the first. The PowerShell command pipes the JSON to
+  standard input from a here-string, because Windows PowerShell 5.1 strips
+  the double quotes from an argument. One sentence above the tools
   says that the examples' labels, image names and point indexes come from
   the Getting Started run.
 
 The categories, their order and the examples come from the catalog. The
 catalog of sfmtool 0.4.1 has neither, so the script holds a table of each
 0.4.1 tool's category, as sfmtool's catalog gives it after 0.4.1. The table
-goes when the pin moves to a release whose catalog has categories. A tool
-missing from the table, or a name in it that the catalog lacks, stops the
-build.
+is deleted when the pin moves to a release whose catalog has categories. A
+tool missing from the table, or a name in it that the catalog lacks, stops
+the build.
 
 The descriptions are copied verbatim from the catalog, and they say what each
 tool returns. The script writes them and the argument lists as HTML, so no

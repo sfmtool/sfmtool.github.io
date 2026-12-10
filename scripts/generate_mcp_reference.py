@@ -377,9 +377,9 @@ def example(name: str, ex: dict) -> str:
     powershell = f"@'\n{args}\n'@ | sfm explorer-call {name} -"
     return (
         out
-        + '=== "bash"\n\n'
+        + '=== "Linux and macOS"\n\n'
         + indent(fence("bash", bash))
-        + '=== "PowerShell"\n\n'
+        + '=== "Windows PowerShell"\n\n'
         + indent(fence("powershell", powershell))
     )
 
