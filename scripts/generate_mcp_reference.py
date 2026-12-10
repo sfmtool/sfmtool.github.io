@@ -32,7 +32,7 @@ KINDS = {
     "write": "changes the viewer's state, such as the selection, the view or"
     " a loaded reconstruction",
     "input": "presses the mouse or keyboard in the window, as a person does",
-    "save": "writes a file",
+    "save": "writes to a file, and can overwrite one that no undo brings back",
     "quit": "ends the viewer",
 }
 
@@ -242,12 +242,19 @@ def tool(entry: dict) -> str:
     out = f"### {name}\n\nKind: `{entry['kind']}`\n\n"
     out += f"<p>{escape(advertised['description'])}</p>\n"
     schema = advertised["inputSchema"]
+    top = set(schema) - {
+        "type", "description", "properties", "required", "additionalProperties",
+    }  # fmt: skip
+    if schema.get("type") != "object" or top:
+        raise SystemExit(f"{name}: no rendering for its input schema's {sorted(top)}")
     if "description" in schema:
         out += f"<p>{escape(schema['description'])}</p>\n"
     if schema.get("properties"):
         out += "<p>Arguments:</p>\n" + arguments(schema, name) + "\n"
     else:
         check_keywords(schema, name)
+        if schema.get("required"):
+            raise SystemExit(f"{name}: required but no properties")
         out += "<p>No arguments.</p>\n"
     return out + "\n"
 
