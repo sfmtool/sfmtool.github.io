@@ -5,18 +5,21 @@
 It reads the catalog that ``sfm explorer-call --list-tools`` and ``--schema``
 print, through its public binding ``sfmtool.explorer.tool_catalog``, and
 writes ``docs/reference/mcp.md``: how to connect to the endpoint, then each
-tool with its kind, its description and its arguments. The page is not
+tool under its category, with its kind, its description, its arguments, any
+example calls and its JSON schema. The page is not
 committed: the docs tasks in ``pixi.toml`` run this script before Zensical,
 so the page always matches the sfmtool that ``pixi.toml`` pins.
 
 The descriptions and arguments are written as HTML rather than Markdown, so
 that no Markdown extension changes their text (``1/2`` into a fraction, say).
 
-Usage: ``python scripts/generate_mcp_reference.py``
+Usage: ``python scripts/generate_mcp_reference.py [OUT]``, where ``OUT``
+writes the page somewhere other than ``docs/reference/mcp.md``.
 """
 
 import html
 import json
+import sys
 from importlib.metadata import version
 from pathlib import Path
 
@@ -43,6 +46,81 @@ KEYWORDS = {
     "items", "anyOf", "enum", "minimum", "maximum", "exclusiveMinimum",
     "minItems", "maxItems", "uniqueItems", "minLength", "pattern",
 }  # fmt: skip
+
+# The category of each tool in sfmtool 0.4.1, whose catalog has none. The
+# titles, their order and each tool's category are those of the catalog that
+# gives each tool a ``category`` (sfmtool 0.5 onward). When the catalog has
+# categories, this script uses them and does not read this table: delete the
+# table when ``pixi.toml`` pins such a release. Measurements has no tool in
+# 0.4.1, so the page leaves its heading out. A tool the table lacks, or a name
+# in it that the catalog lacks, stops the build.
+CATEGORIES = {
+    "Scene and selection": [
+        "get_scene", "select_reconstruction", "select_camera_image",
+        "select_camera_intrinsics", "select_point", "clear_selection",
+        "set_reconstruction_display", "set_reconstruction_transform",
+        "set_reconstruction_transform_from_patch", "bake_reconstruction_transform",
+        "solo_reconstruction",
+    ],
+    "Files and versions": [
+        "get_reconstruction_history", "open_reconstruction", "close_reconstruction",
+        "undo", "redo", "jump_to_version", "save_reconstruction",
+    ],
+    "Camera images, intrinsics and points": [
+        "list_camera_images", "get_camera_image", "get_camera_intrinsics",
+        "get_intrinsic_adjustments", "get_point", "find_points",
+    ],
+    "Measurements": [],
+    "Editing a reconstruction": [
+        "delete_point", "delete_points", "retriangulate_point",
+        "retriangulate_all_points", "refit_all_points", "refine_all_normals",
+        "prune_covered_observations", "delete_camera_image", "move_camera_image",
+        "resect_camera_image", "add_camera_image_to_tracks", "bundle_adjust",
+        "switch_camera_model", "propose_camera_model", "cancel_camera_model_proposal",
+        "convert_to_embedded_patches",
+    ],
+    "The bench": [
+        "get_bench", "get_bench_track", "create_bench_cluster", "create_bench_track",
+        "create_bench_tracks", "create_track_at_pixel", "find_nearby_tracks",
+        "focus_bench_item", "unfocus_bench_item", "rename_bench_item",
+        "discard_bench_item", "duplicate_bench_item", "split_bench_track",
+        "commit_bench_track", "set_bench_track_stage", "open_index_files",
+        "build_sift_files", "build_index_files", "close_index_files",
+    ],
+    "Bench track observations and patches": [
+        "add_bench_track_observation", "translate_bench_patch",
+        "sight_bench_observation", "shape_bench_observation", "resize_bench_patch",
+        "resize_bench_shape", "tilt_bench_patch", "spin_bench_patch",
+        "spin_bench_shape", "set_bench_observation_verdict", "pin_bench_observations",
+        "unpin_bench_observations", "set_bench_track_reference",
+        "apply_bench_track_thresholds", "select_bench_observations", "fit_bench_track",
+        "fit_bench_track_normal", "search_bench_track_descriptors",
+        "search_bench_track_geometry",
+    ],
+    "Display and view": [
+        "get_image_detail_display", "get_image_detail_view", "get_viewer_3d_display",
+        "get_track_table_query", "set_image_detail_display", "set_image_detail_view",
+        "set_viewer_3d_display", "set_track_table_query", "set_view",
+    ],
+    "Window and panels": [
+        "get_window_layout", "set_window_layout", "show_panel", "hide_panel", "quit",
+    ],
+    "Background tasks and the Action Log": [
+        "get_action_log", "get_timing_detail", "set_timing_detail",
+        "get_background_tasks", "cancel_background_tasks",
+    ],
+    "Screenshots and input": [
+        "screenshot", "get_widgets", "click", "hover", "drag", "scroll", "press_key",
+        "type_text",
+    ],
+}  # fmt: skip
+
+# Said once above the tools when the catalog has example calls.
+EXAMPLES_NOTE = (
+    "The examples' labels, image names and point indexes come from the"
+    " [Getting Started](../tutorials/getting-started.md) run, and yours will"
+    " differ.\n\n"
+)
 
 PLURALS = {
     "string": "strings",
@@ -107,7 +185,7 @@ Each tool has a kind:
 
 A tool refuses an argument it does not list.
 
-"""
+{examples_note}"""
 
 
 def plain(text: str) -> str:
@@ -239,7 +317,7 @@ def tool(entry: dict) -> str:
         raise SystemExit(f"{name}: advertised as {advertised['name']}")
     if entry["kind"] not in KINDS:
         raise SystemExit(f"{name}: no description for kind {entry['kind']!r}")
-    out = f"### {name}\n\nKind: `{entry['kind']}`\n\n"
+    out = f"#### {name}\n\nKind: `{entry['kind']}`\n\n"
     out += f"<p>{escape(advertised['description'])}</p>\n"
     schema = advertised["inputSchema"]
     top = set(schema) - {
@@ -256,10 +334,89 @@ def tool(entry: dict) -> str:
         if schema.get("required"):
             raise SystemExit(f"{name}: required but no properties")
         out += "<p>No arguments.</p>\n"
-    return out + "\n"
+    out += "\n"
+    if entry.get("examples"):
+        out += "<p>Examples:</p>\n\n"
+        out += "".join(example(name, ex) for ex in entry["examples"])
+    if schema.get("properties"):
+        out += '??? note "JSON schema"\n\n' + indent(fence("json", pretty(schema)))
+    return out
+
+
+def pretty(value) -> str:
+    """JSON with 2-space indents, keys in the catalog's order."""
+    return json.dumps(value, indent=2, ensure_ascii=False)
+
+
+def fence(language: str, text: str) -> str:
+    return f"```{language}\n{text}\n```\n\n"
+
+
+def indent(text: str) -> str:
+    """Text indented 4 spaces, to sit in a collapsible block or a tab."""
+    return "".join(
+        f"    {line}" if line.strip() else line for line in text.splitlines(True)
+    )
+
+
+def example(name: str, ex: dict) -> str:
+    """An example call: its caption, then the command for bash and for
+    PowerShell, or one command when it has no arguments."""
+    out = f"<p>{escape(ex['caption'])}</p>\n\n"
+    if not ex["arguments"]:
+        return out + fence("bash", f"sfm explorer-call {name}")
+    args = pretty(ex["arguments"])
+    if "'" in args:
+        raise SystemExit(
+            f"{name}: an example's arguments contain ', which would end"
+            " bash's single-quoted string"
+        )
+    bash = f"sfm explorer-call {name} '{args}'"
+    # Windows PowerShell 5.1 strips the double quotes from an argument passed
+    # to a program, so the JSON goes to standard input in a here-string.
+    powershell = f"@'\n{args}\n'@ | sfm explorer-call {name} -"
+    return (
+        out
+        + '=== "bash"\n\n'
+        + indent(fence("bash", bash))
+        + '=== "PowerShell"\n\n'
+        + indent(fence("powershell", powershell))
+    )
+
+
+def categories(catalog: list[dict]) -> dict[str, list[dict]]:
+    """Each category's title, in order, mapped to its tools in the catalog's
+    order: the catalog's own categories when it has them, else the table's."""
+    grouped: dict[str, list[dict]] = {}
+    if all("category" in entry for entry in catalog):
+        for entry in catalog:
+            title = entry["category"]
+            if title in grouped and list(grouped)[-1] != title:
+                raise SystemExit(f"{entry['name']}: category {title!r} is split")
+            grouped.setdefault(title, []).append(entry)
+        return grouped
+    if any("category" in entry for entry in catalog):
+        raise SystemExit("Some tools in the catalog have a category and some not")
+    names = {entry["name"] for entry in catalog}
+    listed = [name for tools in CATEGORIES.values() for name in tools]
+    extra = set(listed) - names
+    if extra:
+        raise SystemExit(f"CATEGORIES lists tools not in the catalog: {sorted(extra)}")
+    unlisted = names - set(listed)
+    if unlisted:
+        raise SystemExit(f"CATEGORIES lacks the tools {sorted(unlisted)}")
+    twice = {name for name in listed if listed.count(name) > 1}
+    if twice:
+        raise SystemExit(f"CATEGORIES lists the tools {sorted(twice)} twice")
+    for title, tools in CATEGORIES.items():
+        members = [entry for entry in catalog if entry["name"] in tools]
+        if members:
+            grouped[title] = members
+    return grouped
 
 
 def main() -> None:
+    out = Path(sys.argv[1]) if len(sys.argv) > 1 else OUT
     catalog = tool_catalog()
     if not catalog:
         raise SystemExit("The tool catalog is empty")
@@ -268,11 +425,18 @@ def main() -> None:
         for kind, words in KINDS.items()
         if any(entry["kind"] == kind for entry in catalog)
     )
-    page = INTRO.format(version=version("sfmtool"), spec_url=SPEC_URL, kinds=kinds)
-    page += "".join(tool(entry) for entry in catalog)
-    OUT.parent.mkdir(parents=True, exist_ok=True)
-    OUT.write_text(page, encoding="utf-8", newline="\n")
-    print(f"Wrote {OUT}")
+    has_examples = any(entry.get("examples") for entry in catalog)
+    page = INTRO.format(
+        version=version("sfmtool"),
+        spec_url=SPEC_URL,
+        kinds=kinds,
+        examples_note=EXAMPLES_NOTE if has_examples else "",
+    )
+    for title, entries in categories(catalog).items():
+        page += f"### {title}\n\n" + "".join(tool(entry) for entry in entries)
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text(page, encoding="utf-8", newline="\n")
+    print(f"Wrote {out}")
 
 
 if __name__ == "__main__":
