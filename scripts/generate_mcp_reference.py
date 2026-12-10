@@ -66,11 +66,12 @@ tool behaves in full, see sfmtool's
 
 ## Connect
 
-1. Start SfM Explorer with `--mcp` and a reconstruction's `.sfmr` file. It
-   prints the endpoint's address:
+1. Start SfM Explorer with a reconstruction's `.sfmr` file and `--mcp`. Put
+   `--mcp` after the file: before it, `--mcp` takes the file's name as its
+   port. SfM Explorer prints the endpoint's address:
 
     ```console
-    $ sfm explorer --mcp scene.sfmr
+    $ sfm explorer scene.sfmr --mcp
     SfM Explorer MCP endpoint: http://127.0.0.1:8787/mcp
     ```
 
@@ -88,7 +89,8 @@ tool behaves in full, see sfmtool's
     before the client.
 
 3. To call a tool without a client, use `sfm explorer-call`. It takes the
-   tool's name and its arguments as one JSON object, and prints the reply:
+   tool's name, then the tool's arguments as one JSON object, and prints the
+   reply:
 
     ```console
     $ sfm explorer-call get_scene
@@ -136,12 +138,20 @@ def check_keywords(schema: dict, where: str) -> None:
         raise SystemExit(f"{where}: additionalProperties is not false")
 
 
-def type_phrase(schema: dict, where: str, plural: bool = False) -> str:
-    """The type of a schema and its bounds, such as ``integer ≥ 0``."""
+def type_phrase(
+    schema: dict, where: str, plural: bool = False, shown: bool = True
+) -> str:
+    """The type of a schema and its bounds, such as ``integer ≥ 0``.
+
+    ``shown`` is false for a schema whose description and properties
+    ``arguments`` does not write: an ``anyOf`` branch, or the items of items.
+    """
     check_keywords(schema, where)
+    if not shown and {"description", "properties"} & set(schema):
+        raise SystemExit(f"{where}: no rendering for its description or properties")
     if "anyOf" in schema:
         words = " or ".join(
-            type_phrase(branch, f"{where}.anyOf", plural)
+            type_phrase(branch, f"{where}.anyOf", plural, shown=False)
             for branch in schema["anyOf"]
         )
         return f"({words})" if plural else words
@@ -168,7 +178,9 @@ def type_phrase(schema: dict, where: str, plural: bool = False) -> str:
     if bounds:
         words += " " + ", ".join(bounds)
     if "items" in schema:
-        items = type_phrase(schema["items"], f"{where}.items", True)
+        items = type_phrase(
+            schema["items"], f"{where}.items", True, shown=shown and not plural
+        )
         words = f"{'arrays' if plural else 'array'} of {items}"
         low, high = schema.get("minItems"), schema.get("maxItems")
         if low is not None and low == high:
@@ -230,6 +242,8 @@ def tool(entry: dict) -> str:
     out = f"### {name}\n\nKind: `{entry['kind']}`\n\n"
     out += f"<p>{escape(advertised['description'])}</p>\n"
     schema = advertised["inputSchema"]
+    if "description" in schema:
+        out += f"<p>{escape(schema['description'])}</p>\n"
     if schema.get("properties"):
         out += "<p>Arguments:</p>\n" + arguments(schema, name) + "\n"
     else:
