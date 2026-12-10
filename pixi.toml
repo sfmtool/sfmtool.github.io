@@ -28,11 +28,12 @@ python = ">=3.14.7,<3.15"
 [pypi-dependencies]
 zensical = ">=0.0.72, <0.0.73"
 # The Command Reference page is generated from this sfmtool's `--help` output,
-# so it documents what a reader gets from `pip install sfmtool`. The pin is a
-# single release: moving it forward is a deliberate commit that rebuilds the
-# site and diffs the reference.
+# and the MCP Reference page from its SfM Explorer tool catalog, so they
+# document what a reader gets from `pip install sfmtool`. The pin is a single
+# release: moving it forward is a deliberate commit that rebuilds the site and
+# diffs the references.
 sfmtool = "==0.4.1"
 
 [tasks]
-docs-serve = "python scripts/generate_cli_reference.py && zensical serve"
-docs-build = "python scripts/generate_cli_reference.py && zensical build && python scripts/add_legacy_redirects.py site"
+docs-serve = "python scripts/generate_cli_reference.py && python scripts/generate_mcp_reference.py && zensical serve"
+docs-build = "python scripts/generate_cli_reference.py && python scripts/generate_mcp_reference.py && zensical build && python scripts/add_legacy_redirects.py site"

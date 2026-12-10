@@ -1,7 +1,7 @@
 # Command Reference (`docs/reference/commands.md`)
 
-**Type:** reference, listed as **Command Reference** at the end of the
-site's navigation.
+**Type:** reference, listed as **Command Reference** near the end of the
+site's navigation, before **MCP Reference**.
 
 **Reader's goal:** look up a command's arguments and options without
 installing sfmtool or opening a terminal.

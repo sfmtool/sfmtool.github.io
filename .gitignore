@@ -4,3 +4,5 @@ site/
 __pycache__/
 # Written by scripts/generate_cli_reference.py at build time.
 docs/reference/commands.md
+# Written by scripts/generate_mcp_reference.py at build time.
+docs/reference/mcp.md
