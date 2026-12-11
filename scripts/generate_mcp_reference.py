@@ -348,6 +348,56 @@ def pretty(value) -> str:
     return json.dumps(value, indent=2, ensure_ascii=False)
 
 
+# The widest line an example's arguments put an array on in one piece. The
+# page writes the JSON from column 0, and ``sfm explorer-call --schema``
+# allows 80 columns for it indented two spaces, so the page breaks the same
+# arrays as ``--schema``.
+EXAMPLE_WIDTH = 80 - 2
+
+
+def example_json(value, indent: str = "", start: int = 0, end: int = 0) -> str:
+    """``value`` as JSON for an example, as ``--schema`` writes it: on a line
+    indented by ``indent``, after ``start`` columns of that line and before
+    ``end`` columns more (a comma). An object puts each key on a line of its
+    own, indented two spaces more. An array of scalars, or of arrays of
+    scalars, is written on one line, as ``[0.0, -4.0, 2.0]``, when that line
+    is at most ``EXAMPLE_WIDTH`` columns; any other array puts each element on
+    a line of its own, written by the same rule."""
+    if isinstance(value, dict) and value:
+        inner = indent + "  "
+        lines = []
+        for number, (key, item) in enumerate(value.items(), 1):
+            head = f"{inner}{json.dumps(key, ensure_ascii=False)}: "
+            comma = "," if number < len(value) else ""
+            body = example_json(item, inner, len(head), len(comma))
+            lines.append(head + body + comma)
+        return "{\n" + "\n".join(lines) + f"\n{indent}}}"
+    if isinstance(value, list) and value:
+        one_line = json.dumps(value, ensure_ascii=False)
+        if (
+            all(
+                is_scalar(item)
+                or (isinstance(item, list) and all(map(is_scalar, item)))
+                for item in value
+            )
+            and start + len(one_line) + end <= EXAMPLE_WIDTH
+        ):
+            return one_line
+        inner = indent + "  "
+        lines = []
+        for number, item in enumerate(value, 1):
+            comma = "," if number < len(value) else ""
+            body = example_json(item, inner, len(inner), len(comma))
+            lines.append(inner + body + comma)
+        return "[\n" + "\n".join(lines) + f"\n{indent}]"
+    return json.dumps(value, ensure_ascii=False)
+
+
+def is_scalar(value) -> bool:
+    """Whether ``value`` is a JSON string, number, boolean or null."""
+    return not isinstance(value, (dict, list))
+
+
 def fence(language: str, text: str) -> str:
     return f"```{language}\n{text}\n```\n\n"
 
@@ -365,7 +415,7 @@ def example(name: str, ex: dict) -> str:
     out = f"<p>{escape(ex['caption'])}</p>\n\n"
     if not ex["arguments"]:
         return out + fence("bash", f"sfm explorer-call {name}")
-    args = pretty(ex["arguments"])
+    args = example_json(ex["arguments"])
     if "'" in args:
         raise SystemExit(
             f"{name}: an example's arguments contain ', which would end"
