@@ -43,8 +43,10 @@ that the viewer serves as its tool list. The page holds:
   block titled **JSON schema**.
 - **Examples**, when the catalog gives a tool example calls: under its
   arguments, each example's caption and its `sfm explorer-call` command, in
-  a **Linux and macOS** tab and a **Windows PowerShell** tab. The commands
-  have no prompts: in a `console` block, the copy button would drop the
+  a **Linux and macOS** tab and a **Windows PowerShell** tab. The JSON's
+  lines are those `sfm explorer-call --schema` prints for the example,
+  without its two-space indent, so a short array of numbers stays on one
+  line. The commands have no prompts: in a `console` block, the copy button would drop the
   JSON's lines after the first. The PowerShell command pipes the JSON to
   standard input from a here-string, because Windows PowerShell 5.1 strips
   the double quotes from an argument. One sentence above the tools
