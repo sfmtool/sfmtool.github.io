@@ -64,7 +64,8 @@ CATEGORIES = {
     ],
     "Files and versions": [
         "get_reconstruction_history", "open_reconstruction", "close_reconstruction",
-        "undo", "redo", "jump_to_version", "save_reconstruction",
+        "undo", "redo", "jump_to_version", "save_reconstruction", "open_index_files",
+        "build_sift_files", "build_index_files", "close_index_files",
     ],
     "Camera images, intrinsics and points": [
         "list_camera_images", "get_camera_image", "get_camera_intrinsics",
@@ -84,8 +85,7 @@ CATEGORIES = {
         "create_bench_tracks", "create_track_at_pixel", "find_nearby_tracks",
         "focus_bench_item", "unfocus_bench_item", "rename_bench_item",
         "discard_bench_item", "duplicate_bench_item", "split_bench_track",
-        "commit_bench_track", "set_bench_track_stage", "open_index_files",
-        "build_sift_files", "build_index_files", "close_index_files",
+        "commit_bench_track", "set_bench_track_stage",
     ],
     "Bench track observations and patches": [
         "add_bench_track_observation", "translate_bench_patch",
