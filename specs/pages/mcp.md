@@ -46,12 +46,12 @@ that the viewer serves as its tool list. The page holds:
   a **Linux and macOS** tab and a **Windows PowerShell** tab. The JSON's
   lines are those `sfm explorer-call --schema` prints for the example,
   without its two-space indent, so a short array of numbers stays on one
-  line. The commands have no prompts: in a `console` block, the copy button would drop the
-  JSON's lines after the first. The PowerShell command pipes the JSON to
-  standard input from a here-string, because Windows PowerShell 5.1 strips
-  the double quotes from an argument. One sentence above the tools
-  says that the examples' labels, image names and point indexes come from
-  the Getting Started run.
+  line. The commands have no prompts: in a `console` block, the copy button
+  would drop the JSON's lines after the first. The PowerShell command pipes
+  the JSON to standard input from a here-string, because Windows PowerShell
+  5.1 strips the double quotes from an argument. One sentence above the
+  tools says that the examples' labels, image names and point indexes come
+  from the Getting Started run.
 
 The categories, their order and the examples come from the catalog. The
 catalog of sfmtool 0.4.1 has neither, so the script holds a table of each
