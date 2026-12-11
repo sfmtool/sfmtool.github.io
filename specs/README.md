@@ -27,6 +27,7 @@ live in sfmtool:
 | Need | Where it lives |
 |---|---|
 | Every option of a command | `sfm <command> --help`, which the site's Command Reference page copies at the release `pixi.toml` pins |
+| Every tool of SfM Explorer's MCP endpoint and its arguments | The viewer's tool catalog (`sfm explorer-call --schema`), which the site's MCP Reference page copies at the same release |
 | What a command, output line, panel or format does, in full | sfmtool's [`specs/`](https://github.com/sfmtool/sfmtool/tree/main/specs) |
 | The words for a concept | sfmtool's [`specs/GLOSSARY.md`](https://github.com/sfmtool/sfmtool/blob/main/specs/GLOSSARY.md) |
 
@@ -42,8 +43,9 @@ doing or knowing, and is the reader learning or working?
   step. It keeps explanation to what the next step needs and links out for the
   rest.
 - **How-to guide**: steps to one goal for a reader who already knows the basics.
-- **Reference**: facts to look up. On this site, that is the Command
-  Reference page, generated from sfmtool's `--help`. The rest of the
+- **Reference**: facts to look up. On this site, those are the Command
+  Reference page, generated from sfmtool's `--help`, and the MCP Reference
+  page, generated from SfM Explorer's tool catalog. The rest of the
   reference is sfmtool's specs.
 - **Explanation**: background on why things are as they are.
 
@@ -52,7 +54,8 @@ holds Getting Started and Viewing 3D Point Tracks, and **How-to guides** holds
 Inspecting a Reconstruction and Converting Video to Image Sequences. Each
 section's title links to a short section page that lists its pages; the arrow
 beside the title expands and collapses the section. **Command Reference**
-comes last, as a single page rather than a section.
+and then **MCP Reference** come last, each a single page rather than a
+section.
 
 | Page | Type | Spec |
 |---|---|---|
@@ -64,10 +67,11 @@ comes last, as a single page rather than a section.
 | `docs/tutorials/inspecting.md` | How-to guide | [inspecting.md](pages/inspecting.md) |
 | `docs/tutorials/video-to-images.md` | How-to guide | [video-to-images.md](pages/video-to-images.md) |
 | `docs/reference/commands.md` | Reference, written at build time by `scripts/generate_cli_reference.py` | [commands.md](pages/commands.md) |
+| `docs/reference/mcp.md` | Reference, written at build time by `scripts/generate_mcp_reference.py` | [mcp.md](pages/mcp.md) |
 
 The site has no explanation page (what a track, a patch or a solve is) and no
 how-to guide for driving SfM Explorer with an agent. Reference beyond
-`--help` stays in sfmtool's specs.
+`--help` and the MCP tool catalog stays in sfmtool's specs.
 
 ## Shared rules
 

@@ -31,6 +31,8 @@ nav = [
   ]},
   # Written at build time by `scripts/generate_cli_reference.py`.
   { "Command Reference" = "reference/commands.md" },
+  # Written at build time by `scripts/generate_mcp_reference.py`.
+  { "MCP Reference" = "reference/mcp.md" },
 ]
 
 [project.theme]
