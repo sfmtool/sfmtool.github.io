@@ -147,8 +147,8 @@ Orbit and fly until the track's lines all show, as in this screenshot.
 Hold Alt and drag to look around from where the camera stands. The target
 moves around the camera, instead of the camera moving around the target. While
 Alt is held, the target is drawn as a compass, with a spike pointing up.
-Alt+click sets the target to the point under the pointer and selects that
-point. Alt+scroll pushes the target away or pulls it closer.
+Alt+click sets the target to the point under the pointer. Alt+scroll pushes
+the target away or pulls it closer.
 
 To keep the target shown, tick **Target indicator** under **Layers** in the
 **Display** box, at the top right of the 3D Viewer. If the box is closed,
